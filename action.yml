@@ -1,0 +1,32 @@
+name: Update Version Tags
+description: Composite GitHub Action that moves the floating vX and vX.Y tags to the latest stable vX.Y.Z release tag.
+
+inputs:
+  tag:
+    description: Stable release tag (vX.Y.Z) to point the floating tags to. Defaults to the tag that triggered the workflow.
+    required: false
+    default: ${{ github.ref_name }}
+  github-token:
+    description: Token used to push the tags. Requires contents:write permission.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  updated-tags:
+    description: Space-separated list of the floating tags that were moved, e.g. "v1 v1.2". Empty if none.
+    value: ${{ steps.update.outputs.updated-tags }}
+
+runs:
+  using: composite
+
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        fetch-depth: 0
+        token: ${{ inputs.github-token }}
+
+    - id: update
+      shell: bash
+      env:
+        RELEASE_TAG: ${{ inputs.tag }}
+      run: bash "$GITHUB_ACTION_PATH/update-version-tags.sh"
